@@ -1,0 +1,577 @@
+<!DOCTYPE html>
+<html lang="es" class="scroll-smooth">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Dr. Marcos Valdés | Psicología Clínica y Adicciones</title>
+    <meta name="description" content="Tratamiento clínico especializado en adicciones, trauma y trastornos del estado de ánimo.">
+
+    <!-- Tailwind CSS -->
+    <script src="https://cdn.tailwindcss.com"></script>
+    
+    <!-- Google Fonts: Inter (Clínica, limpia, ultra legible) y Merriweather (Autoridad para titulares) -->
+    <link rel="preconnect" href="https://fonts.googleapis.com">
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+    <link href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700&family=Merriweather:wght@300;400;700&display=swap" rel="stylesheet">
+    
+    <!-- FontAwesome para iconos -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+
+    <script>
+        tailwind.config = {
+            theme: {
+                extend: {
+                    fontFamily: {
+                        sans: ['"Inter"', 'sans-serif'],
+                        serif: ['"Merriweather"', 'serif'],
+                    },
+                    colors: {
+                        clinicalBlue: '#1e3a8a',   /* Azul marino oscuro - Autoridad y confianza */
+                        clinicalBlueLight: '#bfdbfe', /* Azul muy suave para fondos */
+                        slateDark: '#0f172a',      /* Pizarra casi negro para textos principales */
+                        slateMuted: '#475569',     /* Gris pizarra para textos secundarios */
+                        bgOffWhite: '#f8fafc',     /* Blanco roto/grisáceo para el fondo general */
+                        accent: '#3b82f6',         /* Azul brillante para botones CTA */
+                    }
+                }
+            }
+        }
+    </script>
+
+    <style>
+        body {
+            background-color: #f8fafc;
+            color: #0f172a;
+            -webkit-font-smoothing: antialiased;
+        }
+
+        /* Ocultar barra de scroll para un diseño más limpio */
+        ::-webkit-scrollbar { width: 6px; }
+        ::-webkit-scrollbar-track { background: #f8fafc; }
+        ::-webkit-scrollbar-thumb { background: #bfdbfe; border-radius: 10px; }
+        ::-webkit-scrollbar-thumb:hover { background: #3b82f6; }
+
+        /* Lógica SPA (Single Page Application) */
+        .tab-content {
+            display: none;
+            opacity: 0;
+            transition: opacity 0.4s ease-in-out;
+        }
+        .tab-content.active {
+            display: block;
+            opacity: 1;
+            animation: fadeIn 0.4s ease-out forwards;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; transform: translateY(15px); }
+            to { opacity: 1; transform: translateY(0); }
+        }
+
+        /* Estado activo de los enlaces de navegación */
+        .nav-link.active {
+            color: #1e3a8a;
+            font-weight: 600;
+            border-bottom: 2px solid #1e3a8a;
+        }
+
+        /* Notificación Toast (Sustituto de alert) */
+        #toast {
+            visibility: hidden;
+            opacity: 0;
+            transition: visibility 0s, opacity 0.3s linear;
+        }
+        #toast.show {
+            visibility: visible;
+            opacity: 1;
+        }
+        
+        /* Acordeón FAQs */
+        .faq-answer {
+            max-height: 0;
+            overflow: hidden;
+            transition: max-height 0.3s ease-out, padding 0.3s ease;
+        }
+        .faq-answer.open {
+            max-height: 300px;
+            padding-bottom: 1rem;
+        }
+        
+        /* Input Radio del Calendario */
+        input[type="radio"] {
+            accent-color: #1e3a8a;
+        }
+    </style>
+</head>
+<body class="flex flex-col min-h-screen overflow-x-hidden">
+
+    <div class="bg-slateDark text-slate-300 text-xs md:text-sm py-2 px-4 flex flex-col sm:flex-row justify-center items-center gap-2 sm:gap-8 border-b border-slate-700 z-50 relative font-light text-center">
+        <span class="flex items-center justify-center gap-2">
+            <i class="fa-solid fa-user-doctor text-clinicalBlueLight"></i> Nº Colegiado: M-48291
+        </span>
+        <span class="hidden sm:inline text-slate-600">|</span>
+        <span class="flex items-center justify-center gap-2">
+            <i class="fa-solid fa-shield-halved text-clinicalBlueLight"></i> Entorno Clínico Encriptado (RGPD)
+        </span>
+    </div>
+
+    <nav class="sticky top-0 bg-white/95 backdrop-blur-md border-b border-slate-200 z-40 transition-all shadow-sm py-4">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 flex justify-between items-center">
+            
+            <!-- Logo -->
+            <div class="font-serif font-bold text-lg sm:text-xl md:text-2xl tracking-tight text-clinicalBlue flex items-center gap-3 cursor-pointer" onclick="switchTab('inicio')">
+                <div class="w-8 h-8 sm:w-10 sm:h-10 bg-clinicalBlueLight/30 rounded-lg flex items-center justify-center text-clinicalBlue">
+                    <i class="fa-solid fa-brain"></i>
+                </div>
+                <div>
+                    Dr. Marcos Valdés
+                    <span class="block font-sans text-[10px] sm:text-xs font-normal text-slateMuted uppercase tracking-widest mt-0.5">Psicología Clínica</span>
+                </div>
+            </div>
+
+            <!-- Menú Desktop -->
+            <div class="hidden md:flex gap-8 items-center text-slateMuted text-sm">
+                <button onclick="switchTab('inicio')" class="nav-link active hover:text-clinicalBlue py-2 transition-colors" data-target="inicio">Inicio</button>
+                <button onclick="switchTab('aula')" class="nav-link hover:text-clinicalBlue py-2 transition-colors" data-target="aula">Recursos Clínicos</button>
+                <button onclick="switchTab('video')" class="nav-link hover:text-clinicalBlue py-2 transition-colors" data-target="video">Panel de Paciente</button>
+            </div>
+
+            <!-- CTA Secundario -->
+            <button id="mobile-menu-btn" class="md:hidden text-clinicalBlue hover:text-slate-600 focus:outline-none transition-colors ml-4">
+                <svg class="w-8 h-8" fill="none" stroke="currentColor" viewBox="0 0 24 24">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 6h16M4 12h16M4 18h16"></path>
+                </svg>
+            </button>
+
+            <!-- Menú Móvil -->
+            <div id="mobile-menu" class="hidden md:hidden bg-white border-t border-slate-100 absolute w-full left-0 top-full shadow-2xl z-50">
+                <div class="flex flex-col p-6 space-y-6">
+                    <button onclick="switchTab('inicio'); closeMobileMenu()" class="text-left text-clinicalBlue font-medium text-lg border-b border-slate-100 pb-2">Inicio</button>
+                    <button onclick="switchTab('aula'); closeMobileMenu()" class="text-left text-clinicalBlue font-medium text-lg border-b border-slate-100 pb-2">Recursos Clínicos</button>
+                    <button onclick="switchTab('video'); closeMobileMenu()" class="text-left text-clinicalBlue font-medium text-lg border-b border-slate-100 pb-2">Panel de Paciente</button>
+                    <button onclick="switchTab('video'); closeMobileMenu()" class="bg-clinicalBlue text-white text-center py-3 rounded-lg font-medium mt-4">Agendar Sesión</button>
+                </div>
+            </div>
+        </div>
+    </nav>
+
+    <main class="flex-grow">
+
+        <!-- ========================================== -->
+        <!-- ========================================== -->
+        <div id="inicio" class="tab-content active">
+            
+            <header class="relative px-4 sm:px-6 py-12 sm:py-20 lg:py-32 max-w-7xl mx-auto flex flex-col md:flex-row items-center gap-10 md:gap-12">
+                <!-- Textos Hero -->
+                <div class="w-full md:w-1/2 relative z-10 text-center md:text-left">
+                    <span class="inline-block border border-clinicalBlueLight bg-blue-50 text-clinicalBlue px-3 sm:px-4 py-1.5 rounded-full text-[10px] sm:text-xs font-semibold tracking-wider uppercase mb-6">
+                        Intervención Clínica Especializada
+                    </span>
+                    <h1 class="font-serif text-3xl sm:text-4xl lg:text-6xl font-bold text-slateDark leading-tight mb-6">
+                        Recupera el control. <br>
+                        <span class="text-clinicalBlue">Superemos el bloqueo.</span>
+                    </h1>
+                    <p class="text-base sm:text-lg font-light text-slateMuted leading-relaxed mb-8 sm:mb-10 max-w-lg mx-auto md:mx-0">
+                        Dar el primer paso es la decisión más difícil. Ofrezco un marco terapéutico basado en evidencia para el tratamiento de adicciones, trauma y trastornos graves del estado de ánimo. Sin juicios, con rigor clínico.
+                    </p>
+                    <div class="flex flex-col sm:flex-row gap-4 justify-center md:justify-start">
+                        <button onclick="document.getElementById('reservar').scrollIntoView({behavior: 'smooth'})" class="bg-clinicalBlue hover:bg-slateDark text-white px-6 sm:px-8 py-3 sm:py-4 rounded-xl font-medium transition-colors duration-300 shadow-md w-full sm:w-auto">
+                            Iniciar mi recuperación
+                        </button>
+                        <button onclick="switchTab('aula')" class="bg-white text-clinicalBlue border border-slate-300 hover:border-clinicalBlue px-6 sm:px-8 py-3 sm:py-4 rounded-xl font-medium transition-colors duration-300 w-full sm:w-auto">
+                            Ver recursos de apoyo
+                        </button>
+                    </div>
+                </div>
+
+                <!-- Imagen Hero -->
+                <div class="w-full md:w-1/2 relative z-10 mt-8 md:mt-0 px-4 sm:px-0">
+                    <div class="aspect-square w-full max-w-sm sm:max-w-md mx-auto relative">
+                        <!-- Decoración geométrica ajustada para móvil -->
+                        <div class="absolute inset-0 border-2 border-clinicalBlueLight rounded-2xl transform translate-x-2 translate-y-2 sm:translate-x-4 sm:translate-y-4"></div>
+                        <img src="https://images.unsplash.com/photo-1560250097-0b93528c311a?auto=format&fit=crop&w=800&q=80" alt="Dr. Marcos Valdés" class="w-full h-full object-cover rounded-2xl shadow-xl relative z-10 grayscale hover:grayscale-0 transition duration-700">
+                    </div>
+                </div>
+            </header>
+
+            <section class="bg-slate-50 py-16 sm:py-24 px-4 sm:px-6 border-y border-slate-200">
+                <div class="max-w-7xl mx-auto">
+                    <div class="text-center mb-12 sm:mb-16 max-w-2xl mx-auto">
+                        <h2 class="font-serif text-2xl sm:text-3xl md:text-4xl font-bold text-slateDark mb-4">Áreas de Especialización Clínica</h2>
+                        <p class="text-slateMuted font-light text-base sm:text-lg">Abordaje terapéutico exclusivo para población adulta (+18 años) que requiere intervención psicológica intensiva.</p>
+                    </div>
+
+                    <div class="grid grid-cols-1 md:grid-cols-3 gap-6 sm:gap-8">
+                        <!-- Adicciones -->
+                        <div class="bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-slate-200 hover:border-clinicalBlue transition-colors duration-300">
+                            <i class="fa-solid fa-link-slash text-2xl sm:text-3xl text-clinicalBlue mb-4 sm:mb-6"></i>
+                            <h3 class="font-serif text-lg sm:text-xl font-bold text-slateDark mb-3">Adicciones y Dependencia</h3>
+                            <p class="text-xs sm:text-sm font-light text-slateMuted mb-2 leading-relaxed">
+                                Intervención en adicciones a sustancias (alcohol, estupefacientes) y conductuales (juego patológico, pantallas). Trabajo en prevención de recaídas y reconstrucción del estilo de vida.
+                            </p>
+                        </div>
+
+                        <!-- Trastornos del Estado de Ánimo -->
+                        <div class="bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-slate-200 hover:border-clinicalBlue transition-colors duration-300">
+                            <i class="fa-solid fa-cloud-bolt text-2xl sm:text-3xl text-clinicalBlue mb-4 sm:mb-6"></i>
+                            <h3 class="font-serif text-lg sm:text-xl font-bold text-slateDark mb-3">Trastornos del Ánimo</h3>
+                            <p class="text-xs sm:text-sm font-light text-slateMuted mb-2 leading-relaxed">
+                                Abordaje clínico de la depresión mayor, distimia y desregulación emocional severa. Herramientas para romper el ciclo de apatía y recuperar la funcionalidad diaria.
+                            </p>
+                        </div>
+
+                        <!-- Trauma y Ansiedad Grave -->
+                        <div class="bg-white p-6 sm:p-8 rounded-2xl shadow-sm border border-slate-200 hover:border-clinicalBlue transition-colors duration-300">
+                            <i class="fa-solid fa-brain text-2xl sm:text-3xl text-clinicalBlue mb-4 sm:mb-6"></i>
+                            <h3 class="font-serif text-lg sm:text-xl font-bold text-slateDark mb-3">Trauma y Estrés Postraumático</h3>
+                            <p class="text-xs sm:text-sm font-light text-slateMuted mb-2 leading-relaxed">
+                                Procesamiento de eventos traumáticos crónicos o agudos mediante enfoques basados en evidencia (EMDR, TCC). Reducción de sintomatología disociativa y ansiedad incapacitante.
+                            </p>
+                        </div>
+                    </div>
+                </div>
+            </section>
+
+            <section id="reservar" class="py-16 sm:py-24 px-4 sm:px-6 max-w-6xl mx-auto">
+                <div class="text-center mb-10 sm:mb-16">
+                    <h2 class="font-serif text-2xl sm:text-3xl md:text-4xl font-bold text-slateDark mb-4">Agenda tu sesión de valoración</h2>
+                    <p class="text-slateMuted font-light text-sm sm:text-base px-2">Selecciona la fecha para iniciar tu proceso. La conexión se realiza mediante un canal cifrado de uso médico.</p>
+                </div>
+
+                <div class="bg-white rounded-2xl sm:rounded-3xl shadow-lg border border-slate-200 p-5 sm:p-8 md:p-12">
+                    <div class="grid grid-cols-1 lg:grid-cols-2 gap-10 lg:gap-20">
+                        
+                        <!-- Calendario Completo Simulado -->
+                        <div class="w-full">
+                            <h3 class="font-semibold text-slateDark mb-4 sm:mb-6 flex items-center gap-2 text-sm sm:text-base">
+                                <i class="fa-regular fa-calendar text-clinicalBlue"></i> Disponibilidad Octubre 2026
+                            </h3>
+                            <div class="bg-slate-50 rounded-xl sm:rounded-2xl border border-slate-200 p-3 sm:p-6 w-full">
+                                <div class="flex justify-between items-center mb-4 sm:mb-6">
+                                    <button class="text-slateMuted hover:text-clinicalBlue p-2"><i class="fa-solid fa-chevron-left"></i></button>
+                                    <span class="font-bold text-slateDark text-sm sm:text-base">Octubre 2026</span>
+                                    <button class="text-slateMuted hover:text-clinicalBlue p-2"><i class="fa-solid fa-chevron-right"></i></button>
+                                </div>
+                                
+                                <div class="grid grid-cols-7 gap-1 sm:gap-2 text-center text-[10px] sm:text-xs font-semibold text-slate-400 mb-2 sm:mb-4">
+                                    <div>L</div><div>M</div><div>X</div><div>J</div><div>V</div><div>S</div><div>D</div>
+                                </div>
+                                
+                                <div class="grid grid-cols-7 gap-1 sm:gap-2 text-center text-xs sm:text-sm">
+                                    <!-- Días del mes anterior -->
+                                    <div class="py-1 sm:py-2 text-slate-300">28</div><div class="py-1 sm:py-2 text-slate-300">29</div><div class="py-1 sm:py-2 text-slate-300">30</div>
+                                    <!-- Octubre -->
+                                    <div class="py-1 sm:py-2 hover:bg-clinicalBlueLight/30 rounded-lg cursor-pointer">1</div>
+                                    <div class="py-1 sm:py-2 hover:bg-clinicalBlueLight/30 rounded-lg cursor-pointer">2</div>
+                                    <div class="py-1 sm:py-2 bg-clinicalBlue text-white font-bold rounded-lg shadow-md cursor-pointer">3</div>
+                                    <div class="py-1 sm:py-2 hover:bg-clinicalBlueLight/30 rounded-lg cursor-pointer">4</div>
+                                    
+                                    <div class="py-1 sm:py-2 hover:bg-clinicalBlueLight/30 rounded-lg cursor-pointer">5</div>
+                                    <div class="py-1 sm:py-2 hover:bg-clinicalBlueLight/30 rounded-lg cursor-pointer">6</div>
+                                    <div class="py-1 sm:py-2 hover:bg-clinicalBlueLight/30 rounded-lg cursor-pointer">7</div>
+                                    <div class="py-1 sm:py-2 hover:bg-clinicalBlueLight/30 rounded-lg cursor-pointer">8</div>
+                                    <div class="py-1 sm:py-2 hover:bg-clinicalBlueLight/30 rounded-lg cursor-pointer">9</div>
+                                    <div class="py-1 sm:py-2 text-slate-300 line-through">10</div>
+                                    <div class="py-1 sm:py-2 text-slate-300 line-through">11</div>
+                                    
+                                    <div class="py-1 sm:py-2 hover:bg-clinicalBlueLight/30 rounded-lg cursor-pointer">12</div>
+                                    <div class="py-1 sm:py-2 hover:bg-clinicalBlueLight/30 rounded-lg cursor-pointer">13</div>
+                                    <div class="py-1 sm:py-2 hover:bg-clinicalBlueLight/30 rounded-lg cursor-pointer">14</div>
+                                    <div class="py-1 sm:py-2 hover:bg-clinicalBlueLight/30 rounded-lg cursor-pointer">15</div>
+                                    <div class="py-1 sm:py-2 hover:bg-clinicalBlueLight/30 rounded-lg cursor-pointer">16</div>
+                                    <div class="py-1 sm:py-2 text-slate-300 line-through">17</div>
+                                    <div class="py-1 sm:py-2 text-slate-300 line-through">18</div>
+
+                                    <div class="py-1 sm:py-2 hover:bg-clinicalBlueLight/30 rounded-lg cursor-pointer">19</div>
+                                    <div class="py-1 sm:py-2 hover:bg-clinicalBlueLight/30 rounded-lg cursor-pointer">20</div>
+                                    <div class="py-1 sm:py-2 hover:bg-clinicalBlueLight/30 rounded-lg cursor-pointer">21</div>
+                                    <div class="py-1 sm:py-2 hover:bg-clinicalBlueLight/30 rounded-lg cursor-pointer">22</div>
+                                    <div class="py-1 sm:py-2 hover:bg-clinicalBlueLight/30 rounded-lg cursor-pointer">23</div>
+                                    <div class="py-1 sm:py-2 text-slate-300 line-through">24</div>
+                                    <div class="py-1 sm:py-2 text-slate-300 line-through">25</div>
+
+                                    <div class="py-1 sm:py-2 hover:bg-clinicalBlueLight/30 rounded-lg cursor-pointer">26</div>
+                                    <div class="py-1 sm:py-2 hover:bg-clinicalBlueLight/30 rounded-lg cursor-pointer">27</div>
+                                    <div class="py-1 sm:py-2 hover:bg-clinicalBlueLight/30 rounded-lg cursor-pointer">28</div>
+                                    <div class="py-1 sm:py-2 hover:bg-clinicalBlueLight/30 rounded-lg cursor-pointer">29</div>
+                                    <div class="py-1 sm:py-2 hover:bg-clinicalBlueLight/30 rounded-lg cursor-pointer">30</div>
+                                    <div class="py-1 sm:py-2 hover:bg-clinicalBlueLight/30 rounded-lg cursor-pointer">31</div>
+                                    <!-- Mes siguiente -->
+                                    <div class="py-1 sm:py-2 text-slate-300">1</div>
+                                </div>
+                            </div>
+                        </div>
+
+                        <!-- Formulario y Horas -->
+                        <div class="w-full mt-6 lg:mt-0">
+                            <h3 class="font-semibold text-slateDark mb-4 sm:mb-6 flex items-center gap-2 text-sm sm:text-base">
+                                <i class="fa-regular fa-clock text-clinicalBlue"></i> Horarios para: Jueves 3 Oct
+                            </h3>
+                            
+                            <form onsubmit="event.preventDefault(); showToast('Cita de valoración reservada. Revisa tu correo electrónico.');">
+                                
+                                <div class="grid grid-cols-1 sm:grid-cols-3 gap-3 mb-6 sm:mb-8">
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="hora" class="peer sr-only" required>
+                                        <div class="border border-slate-200 rounded-lg text-center py-3 sm:py-2.5 text-sm text-slateMuted peer-checked:border-clinicalBlue peer-checked:bg-blue-50 peer-checked:text-clinicalBlue peer-checked:font-semibold transition-all hover:border-clinicalBlue">10:00 h</div>
+                                    </label>
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="hora" class="peer sr-only">
+                                        <div class="border border-slate-200 rounded-lg text-center py-3 sm:py-2.5 text-sm text-slateMuted peer-checked:border-clinicalBlue peer-checked:bg-blue-50 peer-checked:text-clinicalBlue peer-checked:font-semibold transition-all hover:border-clinicalBlue">12:30 h</div>
+                                    </label>
+                                    <label class="cursor-pointer">
+                                        <input type="radio" name="hora" class="peer sr-only">
+                                        <div class="border border-slate-200 rounded-lg text-center py-3 sm:py-2.5 text-sm text-slateMuted peer-checked:border-clinicalBlue peer-checked:bg-blue-50 peer-checked:text-clinicalBlue peer-checked:font-semibold transition-all hover:border-clinicalBlue">17:00 h</div>
+                                    </label>
+                                </div>
+
+                                <div class="mb-4 sm:mb-5">
+                                    <label class="block text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-widest mb-2">Nombre completo *</label>
+                                    <input type="text" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-clinicalBlue transition-shadow text-sm">
+                                </div>
+
+                                <div class="mb-6 sm:mb-8">
+                                    <label class="block text-[10px] sm:text-xs font-semibold text-slate-500 uppercase tracking-widest mb-2">Email de contacto *</label>
+                                    <input type="email" required class="w-full bg-slate-50 border border-slate-200 rounded-xl px-4 py-3 focus:outline-none focus:ring-2 focus:ring-clinicalBlue transition-shadow text-sm" placeholder="Envío de enlace encriptado">
+                                </div>
+
+                                <button type="submit" class="w-full bg-clinicalBlue hover:bg-slateDark text-white font-medium py-4 rounded-xl transition-colors shadow-md flex justify-center items-center gap-2">
+                                    <i class="fa-solid fa-lock"></i> Confirmar Sesión Segura
+                                </button>
+                                <p class="text-center text-[10px] sm:text-xs text-slate-400 mt-4 px-2">Tus datos están protegidos por el secreto profesional y la ley RGPD.</p>
+                            </form>
+                        </div>
+                    </div>
+                </div>
+            </section>
+            
+            <section class="py-16 sm:py-20 px-4 sm:px-6">
+                <div class="max-w-4xl mx-auto bg-slateDark text-white rounded-[2rem] p-8 sm:p-10 md:p-14 text-center shadow-xl relative overflow-hidden">
+                    <div class="absolute top-0 right-0 w-48 sm:w-64 h-48 sm:h-64 bg-clinicalBlue rounded-full filter blur-[60px] sm:blur-[80px] opacity-30 -z-0"></div>
+                    
+                    <div class="relative z-10">
+                        <i class="fa-solid fa-shield-cat text-3xl sm:text-4xl text-clinicalBlueLight mb-4 sm:mb-6"></i>
+                        <h2 class="font-serif text-2xl sm:text-3xl md:text-4xl font-bold mb-4">Guía de Contención en Crisis</h2>
+                        <p class="font-light text-slate-300 mb-6 sm:mb-8 max-w-xl mx-auto text-xs sm:text-sm md:text-base leading-relaxed px-2">
+                            Descarga un protocolo clínico en audio de 5 minutos diseñado para interrumpir el ciclo de un ataque de pánico o urgencia de consumo severa utilizando técnicas de anclaje somático.
+                        </p>
+                        
+                        <form onsubmit="event.preventDefault(); showToast('Protocolo enviado a tu correo de forma confidencial.');" class="flex flex-col sm:flex-row gap-3 justify-center max-w-lg mx-auto w-full">
+                            <input type="email" required placeholder="Tu correo electrónico seguro" class="w-full sm:w-auto flex-grow px-4 sm:px-6 py-3 sm:py-4 rounded-xl text-slateDark text-sm sm:text-base focus:outline-none focus:ring-2 focus:ring-clinicalBlue">
+                            <button type="submit" class="w-full sm:w-auto bg-clinicalBlue hover:bg-clinicalBlueLight hover:text-clinicalBlue text-white px-6 sm:px-8 py-3 sm:py-4 rounded-xl font-medium transition-colors">
+                                Recibir Audio-Guía
+                            </button>
+                        </form>
+                    </div>
+                </div>
+            </section>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- ========================================== -->
+        <div id="aula" class="tab-content py-16 sm:py-20 px-4 sm:px-6">
+            <div class="max-w-7xl mx-auto">
+                <div class="text-center mb-12 sm:mb-16">
+                    <h2 class="font-serif text-2xl sm:text-3xl md:text-4xl font-bold text-slateDark mb-4">Recursos Psicoeducativos</h2>
+                    <p class="text-slateMuted font-light max-w-2xl mx-auto text-base sm:text-lg px-2">Módulos en vídeo desarrollados clínicamente para comprender la neurobiología de tu malestar y adquirir herramientas autónomas de afrontamiento.</p>
+                </div>
+
+                <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6 sm:gap-8">
+                    
+                    <!-- Curso 1 -->
+                    <div class="bg-white rounded-2xl overflow-hidden shadow-sm border border-slate-200 hover:shadow-lg transition-all duration-300 flex flex-col group">
+                        <div class="relative h-48 sm:h-52 overflow-hidden bg-slate-800">
+                            <img src="https://images.unsplash.com/photo-1506126613408-eca07ce68773?auto=format&fit=crop&w=600&q=80" alt="Prevención de recaídas" class="w-full h-full object-cover opacity-60 group-hover:scale-105 transition duration-500">
+                            <div class="absolute inset-0 flex items-center justify-center">
+                                <button onclick="showToast('Iniciando reproducción segura...')" class="w-12 h-12 sm:w-14 sm:h-14 bg-white/90 rounded-full flex items-center justify-center text-clinicalBlue shadow-lg hover:scale-110 transition-transform">
+                                    <i class="fa-solid fa-play ml-1"></i>
+                                </button>
+                            </div>
+                            <span class="absolute top-4 left-4 bg-slateDark text-white text-[10px] sm:text-xs font-semibold px-2 sm:px-3 py-1 rounded-md">Adicciones</span>
+                        </div>
+                        <div class="p-5 sm:p-6 flex flex-col flex-grow">
+                            <h3 class="font-serif text-lg sm:text-xl font-bold text-slateDark mb-2">Protocolo de Prevención de Recaídas</h3>
+                            <p class="text-xs sm:text-sm font-light text-slateMuted mb-4 sm:mb-6 flex-grow">Identificación de disparadores neurológicos, análisis de cadena conductual y plan de contingencia ante el 'craving' (deseo de consumo).</p>
+                            <div class="flex justify-between items-center border-t border-slate-100 pt-4">
+                                <span class="text-[10px] sm:text-xs font-semibold text-clinicalBlue uppercase">Acceso Pacientes</span>
+                                <span class="text-[10px] sm:text-xs text-slate-400"><i class="fa-regular fa-clock"></i> 3h 20m</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Curso 2 -->
+                    <div class="bg-white rounded-2xl overflow-hidden shadow-sm border border-slate-200 hover:shadow-lg transition-all duration-300 flex flex-col group">
+                        <div class="relative h-48 sm:h-52 overflow-hidden bg-slate-800">
+                            <img src="https://images.unsplash.com/photo-1499209974431-9dddcece7f88?auto=format&fit=crop&w=600&q=80" alt="Regulación Emocional" class="w-full h-full object-cover opacity-60 group-hover:scale-105 transition duration-500">
+                            <div class="absolute inset-0 flex items-center justify-center">
+                                <button onclick="showToast('Iniciando reproducción segura...')" class="w-12 h-12 sm:w-14 sm:h-14 bg-white/90 rounded-full flex items-center justify-center text-clinicalBlue shadow-lg hover:scale-110 transition-transform">
+                                    <i class="fa-solid fa-play ml-1"></i>
+                                </button>
+                            </div>
+                            <span class="absolute top-4 left-4 bg-slateDark text-white text-[10px] sm:text-xs font-semibold px-2 sm:px-3 py-1 rounded-md">Trauma</span>
+                        </div>
+                        <div class="p-5 sm:p-6 flex flex-col flex-grow">
+                            <h3 class="font-serif text-lg sm:text-xl font-bold text-slateDark mb-2">Regulación del Sistema Nervioso</h3>
+                            <p class="text-xs sm:text-sm font-light text-slateMuted mb-4 sm:mb-6 flex-grow">Entendiendo la ventana de tolerancia. Ejercicios somáticos para salir de estados de hiperalerta (lucha/huida) o hipoactivación (congelamiento).</p>
+                            <div class="flex justify-between items-center border-t border-slate-100 pt-4">
+                                <span class="text-[10px] sm:text-xs font-semibold text-clinicalBlue uppercase">Acceso Libre</span>
+                                <span class="text-[10px] sm:text-xs text-slate-400"><i class="fa-regular fa-clock"></i> 1h 45m</span>
+                            </div>
+                        </div>
+                    </div>
+
+                    <!-- Curso 3 -->
+                    <div class="bg-white rounded-2xl overflow-hidden shadow-sm border border-slate-200 hover:shadow-lg transition-all duration-300 flex flex-col group">
+                        <div class="relative h-48 sm:h-52 overflow-hidden bg-slate-800">
+                            <img src="https://images.unsplash.com/photo-1516302752625-fcc3c50ae61f?auto=format&fit=crop&w=600&q=80" alt="Higiene del Sueño" class="w-full h-full object-cover opacity-60 group-hover:scale-105 transition duration-500">
+                            <div class="absolute inset-0 flex items-center justify-center">
+                                <button onclick="showToast('Iniciando reproducción segura...')" class="w-12 h-12 sm:w-14 sm:h-14 bg-white/90 rounded-full flex items-center justify-center text-clinicalBlue shadow-lg hover:scale-110 transition-transform">
+                                    <i class="fa-solid fa-play ml-1"></i>
+                                </button>
+                            </div>
+                            <span class="absolute top-4 left-4 bg-slateDark text-white text-[10px] sm:text-xs font-semibold px-2 sm:px-3 py-1 rounded-md">Depresión</span>
+                        </div>
+                        <div class="p-5 sm:p-6 flex flex-col flex-grow">
+                            <h3 class="font-serif text-lg sm:text-xl font-bold text-slateDark mb-2">Cronobiología e Higiene del Sueño</h3>
+                            <p class="text-xs sm:text-sm font-light text-slateMuted mb-4 sm:mb-6 flex-grow">El impacto del insomnio crónico en la ideación depresiva. Protocolos de restricción del sueño y reestructuración cognitiva nocturna.</p>
+                            <div class="flex justify-between items-center border-t border-slate-100 pt-4">
+                                <span class="text-[10px] sm:text-xs font-semibold text-clinicalBlue uppercase">Acceso Pacientes</span>
+                                <span class="text-[10px] sm:text-xs text-slate-400"><i class="fa-regular fa-clock"></i> 2h 10m</span>
+                            </div>
+                        </div>
+                    </div>
+
+                </div>
+            </div>
+        </div>
+
+        <!-- ========================================== -->
+        <!-- ========================================== -->
+        <div id="video" class="tab-content py-16 sm:py-20 px-4 sm:px-6">
+            <div class="max-w-4xl mx-auto">
+                <div class="bg-white rounded-[2rem] shadow-xl border border-slate-200 p-6 sm:p-10 md:p-16 text-center">
+                    
+                    <div class="w-16 h-16 sm:w-20 sm:h-20 bg-blue-50 rounded-full flex items-center justify-center mx-auto mb-6 sm:mb-8 border border-clinicalBlueLight">
+                        <i class="fa-solid fa-user-shield text-2xl sm:text-3xl text-clinicalBlue"></i>
+                    </div>
+
+                    <h2 class="font-serif text-2xl sm:text-3xl md:text-4xl font-bold text-slateDark mb-3">Tu Sala Clínica Privada</h2>
+                    <p class="text-slateMuted font-light mb-8 sm:mb-10 max-w-xl mx-auto text-sm sm:text-base px-2">Bienvenido. Este espacio está protegido. Nadie puede grabar, acceder ni interceptar nuestra sesión de terapia.</p>
+
+                    <div class="bg-slate-50 border border-slate-200 rounded-2xl p-5 sm:p-6 mb-8 sm:mb-10 w-full max-w-md mx-auto text-left">
+                        <p class="text-[10px] sm:text-xs uppercase tracking-widest text-slate-500 font-semibold mb-2">Próxima Intervención</p>
+                        <h3 class="font-serif text-lg sm:text-xl text-slateDark font-bold mb-4">Terapia Individual - Sesión 04</h3>
+                        <div class="flex flex-col sm:flex-row items-start sm:items-center gap-2 sm:gap-3 text-xs sm:text-sm text-slate-600 font-medium">
+                            <span class="flex items-center gap-2 bg-white px-3 py-1.5 rounded-lg border border-slate-200 shadow-sm w-full sm:w-auto"><i class="fa-regular fa-calendar text-clinicalBlue"></i> Jueves, 3 Oct</span>
+                            <span class="flex items-center gap-2 bg-white px-3 py-1.5 rounded-lg border border-slate-200 shadow-sm w-full sm:w-auto"><i class="fa-regular fa-clock text-clinicalBlue"></i> 10:00 h</span>
+                        </div>
+                    </div>
+
+                    <!-- Botón Gigante de Entrada -->
+                    <button onclick="showToast('Estableciendo conexión P2P encriptada... Entrando a la sala.')" class="bg-clinicalBlue hover:bg-slateDark text-white px-6 sm:px-8 md:px-12 py-4 sm:py-5 rounded-xl text-base sm:text-lg font-bold transition-all duration-300 shadow-lg flex items-center justify-center mx-auto gap-3 w-full sm:w-auto">
+                        <i class="fa-solid fa-video"></i> Entrar a la Sala Segura
+                    </button>
+                    
+                    <p class="text-[10px] sm:text-xs text-slate-400 mt-5 sm:mt-6 flex items-center justify-center gap-2">
+                        <i class="fa-solid fa-lock text-clinicalBlueLight"></i> Conexión End-to-End Encrypted (RGPD)
+                    </p>
+                </div>
+            </div>
+        </div>
+
+    </main>
+
+    <footer class="bg-slateDark text-slate-400 py-10 sm:py-12 mt-auto border-t border-slate-800">
+        <div class="max-w-7xl mx-auto px-4 sm:px-6 grid grid-cols-1 md:grid-cols-2 gap-8 sm:gap-10">
+            
+            <div class="text-center md:text-left">
+                <div class="font-serif font-bold text-lg sm:text-xl text-white mb-4 flex items-center justify-center md:justify-start gap-2">
+                    <i class="fa-solid fa-brain text-clinicalBlueLight"></i> Dr. Marcos Valdés
+                </div>
+                <p class="text-xs sm:text-sm font-light mb-6 max-w-sm mx-auto md:mx-0">
+                    Atención psicológica clínica especializada para adultos. Colegiado M-48291. Terapia online segura y confidencial.
+                </p>
+                <div class="flex justify-center md:justify-start gap-4 text-[10px] sm:text-xs">
+                    <a href="#" class="hover:text-white transition">Aviso Legal</a>
+                    <a href="#" class="hover:text-white transition">Política de Privacidad</a>
+                </div>
+            </div>
+
+            <!-- Bloque de Emergencias Clínicas -->
+            <div class="bg-slate-800/50 p-5 sm:p-6 rounded-xl border border-red-900/30">
+                <h4 class="text-white font-semibold mb-3 flex items-center justify-center md:justify-start gap-2 text-xs sm:text-sm">
+                    <i class="fa-solid fa-triangle-exclamation text-red-400"></i> IMPORTANTE: Protocolo de Emergencia
+                </h4>
+                <p class="text-[10px] sm:text-xs font-light leading-relaxed mb-4 text-center md:text-left">
+                    Este servicio de psicoterapia programada <strong>no es un servicio de atención de crisis inminente</strong>. Si sientes que pierdes el control, tienes ideación suicida o un riesgo vital grave, contacta inmediatamente con los servicios de urgencia:
+                </p>
+                <ul class="text-[10px] sm:text-sm text-white font-medium space-y-2">
+                    <li class="bg-slate-800 px-3 py-2 rounded-lg border border-slate-700 flex items-center justify-center md:justify-start"><i class="fa-solid fa-phone text-clinicalBlueLight mr-2"></i> Emergencias Generales: <span class="text-red-300 ml-1">112</span></li>
+                    <li class="bg-slate-800 px-3 py-2 rounded-lg border border-slate-700 flex items-center justify-center md:justify-start"><i class="fa-solid fa-phone text-clinicalBlueLight mr-2"></i> Atención Conducta Suicida: <span class="text-red-300 ml-1">024</span></li>
+                </ul>
+            </div>
+            
+        </div>
+        <div class="text-center text-[10px] sm:text-xs border-t border-slate-800 mt-8 sm:mt-10 pt-6 px-4">
+            &copy; 2026 Dr. Marcos Valdés. Todos los derechos reservados.
+        </div>
+    </footer>
+
+    <!-- Contenedor Custom Toast para mensajes del sistema sin usar alert() -->
+    <div id="toast" class="fixed bottom-10 left-1/2 transform -translate-x-1/2 bg-slateDark text-white px-4 sm:px-6 py-3 sm:py-4 rounded-xl shadow-2xl flex items-center gap-2 sm:gap-3 z-50 border border-slate-700 w-[90%] sm:w-auto text-center justify-center">
+        <i class="fa-solid fa-circle-check text-clinicalBlueLight"></i>
+        <span id="toastMessage" class="text-xs sm:text-sm font-medium"></span>
+    </div>
+
+    <script>
+        function switchTab(tabId) {
+            const contents = document.querySelectorAll('.tab-content');
+            contents.forEach(content => {
+                content.classList.remove('active');
+            });
+
+            const navLinks = document.querySelectorAll('.nav-link');
+            navLinks.forEach(link => {
+                link.classList.remove('active');
+            });
+
+            const targetContent = document.getElementById(tabId);
+            if (targetContent) {
+                targetContent.classList.add('active');
+            }
+
+            const targetLink = document.querySelector(`.nav-link[data-target="${tabId}"]`);
+            if (targetLink) {
+                targetLink.classList.add('active');
+            }
+
+            window.scrollTo({ top: 0, behavior: 'smooth' });
+        }
+
+        const btnMenu = document.getElementById('mobile-menu-btn');
+        const menuMovil = document.getElementById('mobile-menu');
+
+        btnMenu.addEventListener('click', () => {
+            menuMovil.classList.toggle('hidden');
+        });
+
+        function closeMobileMenu() {
+            if (!menuMovil.classList.contains('hidden')) {
+                menuMovil.classList.add('hidden');
+            }
+        }
+
+        function showToast(message) {
+            const toast = document.getElementById("toast");
+            const toastMessage = document.getElementById("toastMessage");
+            
+            toastMessage.textContent = message;
+            toast.classList.add("show");
+            
+            setTimeout(function(){ 
+                toast.classList.remove("show"); 
+            }, 3500);
+        }
+    </script>
+</body>
+</html>
